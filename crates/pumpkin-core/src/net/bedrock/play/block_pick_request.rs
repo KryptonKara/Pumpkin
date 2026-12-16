@@ -20,44 +20,26 @@ impl BedrockClient {
         };
         let stack = ItemStack::new(1, item);
 
-        let target_hotbar_slot = packet.max_slots as usize;
-        if target_hotbar_slot >= 9 {
+        let max_slots = usize::from(packet.max_slots)
+            .min(pumpkin_inventory::player::player_inventory::PlayerInventory::HOTBAR_SIZE);
+        if max_slots == 0 {
             return;
         }
 
         let slot_with_stack = player.inventory().get_slot_with_stack(&stack);
 
         if slot_with_stack != -1 {
-            if pumpkin_inventory::player::player_inventory::PlayerInventory::is_valid_hotbar_index(
-                slot_with_stack as usize,
-            ) {
-                if slot_with_stack as usize != target_hotbar_slot {
-                    let target_stack = player.inventory().get_stack(target_hotbar_slot);
-                    let source_stack = player.inventory().get_stack(slot_with_stack as usize);
-                    player
-                        .inventory()
-                        .set_stack(target_hotbar_slot, source_stack);
-                    player
-                        .inventory()
-                        .set_stack(slot_with_stack as usize, target_stack);
-                }
+            let slot = slot_with_stack as usize;
+            if slot < max_slots {
+                player.inventory.set_selected_slot(slot as u8);
             } else {
-                let target_stack = player.inventory().get_stack(target_hotbar_slot);
-                let source_stack = player.inventory().get_stack(slot_with_stack as usize);
-                player
-                    .inventory()
-                    .set_stack(target_hotbar_slot, source_stack);
-                player
-                    .inventory
-                    .set_stack(slot_with_stack as usize, target_stack);
+                player.inventory().swap_slot_with_hotbar(slot, max_slots);
             }
         } else if player.gamemode.load() == GameMode::Creative {
-            player.inventory.set_stack(target_hotbar_slot, stack);
+            player.inventory.swap_stack_with_hotbar(stack, max_slots);
         } else {
             return;
         }
-
-        player.inventory.set_selected_slot(target_hotbar_slot as u8);
 
         // Send hotbar updates
         player.client.try_enqueue_packet_editioned(

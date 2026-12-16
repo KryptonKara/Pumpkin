@@ -46,10 +46,12 @@ impl JavaClient {
             } else {
                 player
                     .inventory
-                    .swap_slot_with_hotbar(slot_with_stack as usize);
+                    .swap_slot_with_hotbar(slot_with_stack as usize, PlayerInventory::HOTBAR_SIZE);
             }
         } else if player.gamemode.load() == GameMode::Creative {
-            player.inventory.swap_stack_with_hotbar(stack);
+            player
+                .inventory
+                .swap_stack_with_hotbar(stack, PlayerInventory::HOTBAR_SIZE);
         }
 
         player.try_send_client_packet(&CSetSelectedSlot::new(
@@ -103,12 +105,15 @@ impl JavaClient {
                 if PlayerInventory::is_valid_hotbar_index(slot_with_stack as usize) {
                     player.inventory.set_selected_slot(slot_with_stack as u8);
                 } else {
-                    player
-                        .inventory
-                        .swap_slot_with_hotbar(slot_with_stack as usize);
+                    player.inventory.swap_slot_with_hotbar(
+                        slot_with_stack as usize,
+                        PlayerInventory::HOTBAR_SIZE,
+                    );
                 }
             } else if player.gamemode.load() == GameMode::Creative {
-                player.inventory.swap_stack_with_hotbar(stack);
+                player
+                    .inventory
+                    .swap_stack_with_hotbar(stack, PlayerInventory::HOTBAR_SIZE);
             }
 
             player.try_send_client_packet(&CSetSelectedSlot::new(
